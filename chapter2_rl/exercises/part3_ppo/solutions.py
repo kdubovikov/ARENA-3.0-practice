@@ -522,18 +522,12 @@ class PPOAgent:
         logprobs = dist.log_prob(actions).cpu().numpy()
         with t.inference_mode():
             values = self.critic(obs).flatten().cpu().numpy()
-        self.memory.add(
-            obs.cpu().numpy(),
-            actions.cpu().numpy(),
-            logprobs,
-            values,
-            rewards,
-            terminated.cpu().numpy(),
-        )
+        terminated_np = terminated.cpu().numpy()
+        self.memory.add(obs.cpu().numpy(), actions.cpu().numpy(), logprobs, values, rewards, terminated_np)
 
         # Set next observation & termination state
         self.next_obs = t.from_numpy(next_obs).to(device, dtype=t.float)
-        self.next_terminated = t.from_numpy(next_terminated).to(device, dtype=t.float)
+        self.next_terminated = t.from_numpy(next_terminated).to(device, dtype=t.bool)
 
         self.step += self.envs.num_envs
         return infos
